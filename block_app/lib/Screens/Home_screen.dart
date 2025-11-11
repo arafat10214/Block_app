@@ -1,3 +1,4 @@
+import 'package:block_app/Provider/Auth_provider.dart';
 import 'package:block_app/Provider/BookMark_provider.dart';
 import 'package:block_app/Screens/BlogDetails_screen.dart';
 import 'package:block_app/Screens/BookMark_Screen.dart';
@@ -12,7 +13,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bookMarkProvider = Provider.of<BookmarkProvider>(context);
-
+    final auth = Provider.of<AuthProvider>(context);
     //////------------- List of Blog Data ----------------------------//////////////////////////////////
     final blogs = [
       {

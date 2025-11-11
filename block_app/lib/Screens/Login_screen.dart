@@ -1,9 +1,11 @@
+import 'package:block_app/Provider/Auth_provider.dart';
 import 'package:block_app/Screens/Home_screen.dart';
 import 'package:block_app/Screens/SignUp_screen.dart';
 import 'package:block_app/Widgets/Custom_Textfield.dart';
 import 'package:block_app/Widgets/Custom_appbar.dart';
-import 'package:block_app/Widgets/Custom_button.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
 
 class LoginScreen extends StatelessWidget {
   final TextEditingController emailController = TextEditingController();
@@ -12,6 +14,7 @@ class LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+      final  auth = Provider.of<AuthProvider> (context);
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
@@ -48,16 +51,31 @@ class LoginScreen extends StatelessWidget {
                   CustomTextfield(
                     hinttext: "Passsword", 
                     controller: passwordController,
+                    obsecureText: true,
                     ),
                     SizedBox(
                       height: 50,
                     ),
-                    CustomButton(
-                      text: "Sign in", onPressed: (){
-                        Navigator.push(context, MaterialPageRoute(builder: (context)=> HomeScreen()));
-                      },
-                      ),
-                      SizedBox(
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          fixedSize: Size(double.maxFinite, 50),
+                          backgroundColor: Color(0XFFE36527),
+                        ),
+                  onPressed: auth.isLoading
+                      ? null
+                      : () async {
+                          final res = await auth.login(email: emailController.text.trim(), password: passwordController.text.trim());
+                          if (res['success']) {
+                            Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) =>  HomeScreen()));
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(res['message'])));
+                          }
+                        },
+                  child: auth.isLoading ? CircularProgressIndicator(color: Colors.white,) :  Text("Login",style: TextStyle(
+                    color: Colors.white,fontSize: 18,fontWeight: FontWeight.w600
+                  ),),
+                ),
+                 SizedBox(
                         height: 450,
                       ),
                 Column(
@@ -84,7 +102,7 @@ class LoginScreen extends StatelessWidget {
                   ),
                 ],
               ),  
-                  ],
+              ],
             ),
           ),
         ),
